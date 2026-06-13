@@ -1,0 +1,42 @@
+﻿# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Data files (large binary)
+data/*.pt
+data/*.npz
+data/*.npy
+
+# Model checkpoints
+checkpoints/*.pt
+checkpoints/*.pth
+
+# Experiment results
+results/
+paper/
+
+# Temp / debug files
+*.bak
+*.tmp
+*.log
+
+# Environment
+.env
+.venv
+venv/
+*.conda
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
