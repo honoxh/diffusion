@@ -12,13 +12,8 @@ data/*.pt
 data/*.npz
 data/*.npy
 
-# Model checkpoints
-checkpoints/*.pt
-checkpoints/*.pth
-
 # Experiment results
 results/
-paper/
 
 # Temp / debug files
 *.bak
