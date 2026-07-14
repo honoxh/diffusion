@@ -16,7 +16,7 @@ FILES = [
     ("ofdm_new_5wpoint.mat", "OFDM", 6),
 ]
 
-TARGET_SR = 96000
+TARGET_SR = 336000  # Keep original sampling rate
 ORIGINAL_SR = 336000
 # Downsample factor = 336000/96000 = 3.5 -> use polyphase: upsample 2, downsample 7
 
@@ -37,7 +37,7 @@ for fname, mod, label_id in FILES:
     processed = []
     for i in range(data.shape[0]):
         sig = data[i]
-        sig = sg.resample_poly(sig, TARGET_SR, ORIGINAL_SR)  # up=96k, down=336k
+        # sig = sg.resample_poly(sig, TARGET_SR, ORIGINAL_SR)  # No downsampling - keep 336kHz
         sig = sig / np.max(np.abs(sig) + 1e-8)
         processed.append(sig)
     

@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Mel-Diffusion: Configuration
 # Dataset: Trestle underwater acoustic dataset (Qingdao, 2020)
 # Reference: Huang et al., IEEE IoT J. 2026
@@ -11,7 +11,7 @@
 import os
 
 # ----- Signal Parameters -----
-SAMPLE_RATE = 96000          # Downsampled from 336kHz
+SAMPLE_RATE = 336000         # Original sampling rate (no downsampling)
 BANDWIDTH = (10000, 18000)   # Around 14kHz carrier
 CARRIER_FREQ = 14000         # Trestle dataset: 14kHz
 SYMBOL_RATE = 560            # Trestle dataset: 560 sps
@@ -31,8 +31,8 @@ SAMPLES_PER_SNR_PER_MOD = 200  # 200 per class
 TOTAL_SIM_SAMPLES = 1400       # Real dataset size
 
 # ----- Mel Spectrogram Parameters -----
-N_FFT = 1024
-HOP_LENGTH = 256               # 75% overlap
+N_FFT = 3584               # 336kHz: 3584 → 93.75Hz/bin (同96kHz分辨率)
+HOP_LENGTH = 896               # 336kHz: 896 hop -> 52 frames @N_FFT=3584
 N_MELS = 128                   # Mel filterbank channels
 F_MIN = 8000                   # Min freq (below 14kHz carrier)
 F_MAX = 20000                  # Max freq (above 14kHz carrier)
@@ -52,7 +52,7 @@ DROPOUT = 0.0
 DPFFN_DW_KERNEL = 3
 
 # ----- DDIM Sampling -----
-DDIM_SAMPLING_STEPS = 100      # More steps = better quality
+DDIM_SAMPLING_STEPS = 200      # More steps = better quality
 DDIM_ETA = 0.0
 
 # ----- Classifier-Free Guidance -----
@@ -64,7 +64,7 @@ GRIFFIN_LIM_ITER = 60          # [Paper] 50; try 30, 60, 100
 # ----- Training -----
 BATCH_SIZE = 8                 # Limited by 4GB VRAM
 LEARNING_RATE = 5e-5           # With proper warmup, can go higher
-TRAIN_ITERS = 80000
+TRAIN_ITERS = 150000   # [Paper] 150K iters
 ADAM_WEIGHT_DECAY = 0.01
 ADAM_BETAS = (0.9, 0.999)
 
@@ -102,3 +102,5 @@ CLASSIFIER_CKPT = f"{CKPT_DIR}/amr_classifier.pt"
 DEVICE = "cuda"
 NUM_WORKERS = 4
 SEED = 42
+
+

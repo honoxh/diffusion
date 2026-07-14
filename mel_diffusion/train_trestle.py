@@ -47,6 +47,8 @@ _, _, H, W = mels.shape
 model = MelDiffusion(mel_bins=H, time_steps=W).to(device)
 print(f"Model parameters: {sum(p.numel() for p in model.parameters()):,}")
 
+
+
 optimizer = torch.optim.AdamW(
     model.parameters(), lr=LEARNING_RATE,
     weight_decay=ADAM_WEIGHT_DECAY, betas=ADAM_BETAS,
@@ -79,7 +81,30 @@ logger.add_finding("Architecture (Paper Aligned)",
     f"Patch size: {PATCH_SIZE_MODEL}x{PATCH_SIZE_MODEL}\n"
     f"Total params: {sum(p.numel() for p in model.parameters()):,}")
 
-n_iter, loss_history = 0, []
+# Resume from checkpoint if available
+resume_ckpt = f"{CKPT_DIR}/mel_diffusion_latest.pt"
+start_iter = 0
+if os.path.exists(resume_ckpt):
+    print(f"Resuming from {resume_ckpt}...")
+    ckpt_data = torch.load(resume_ckpt, map_location=device, weights_only=False)
+    sd = ckpt_data["model_state_dict"]
+    # Remove lazy-init layers not yet created
+    for k in list(sd.keys()):
+        if "p_embed" in k or "p_unembed" in k:
+            del sd[k]
+    missing, unexpected = model.load_state_dict(sd, strict=False)
+    if missing: print(f"  Missing keys (will be created on first forward): {len(missing)}")
+    if unexpected: print(f"  Unexpected keys (skipped): {len(unexpected)}")
+    optimizer.load_state_dict(ckpt_data["optimizer_state_dict"])
+    loss_history = ckpt_data.get("loss_history", [])
+    start_iter = ckpt_data.get("iteration", 0)
+    print(f"  Resumed at iter {start_iter}, loss_history len={len(loss_history)}")
+else:
+    print("No checkpoint found, starting from scratch")
+    
+# Also always save latest checkpoint for resume
+LATEST_CKPT = resume_ckpt
+n_iter, loss_history = start_iter, loss_history if os.path.exists(resume_ckpt) and start_iter > 0 else []
 model.train()
 start_time = time.time()
 found_nan = False
@@ -140,6 +165,22 @@ while n_iter < TOTAL_ITERS:
             cur_lr = optimizer.param_groups[0]["lr"]
             elapsed = time.time() - start_time
             print(f"  Iter {n_iter:6d}/{TOTAL_ITERS} | Loss: {avg_loss:.6f} | LR: {cur_lr:.2e} | Time: {elapsed:.0f}s")
+        # Periodic checkpoint every 25000 iters
+        if n_iter % 25000 == 0:
+            torch.save({
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "loss_history": loss_history,
+                "iteration": n_iter,
+            }, f"{CKPT_DIR}/mel_diffusion_ckpt_{n_iter}.pt")
+            # Also save as latest for resume
+            torch.save({
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "loss_history": loss_history,
+                "iteration": n_iter,
+            }, LATEST_CKPT)
+            print(f"  [Checkpoint saved at iter {n_iter}]")
 
 elapsed = time.time() - start_time
 final_loss = loss_history[-1] if loss_history else -1

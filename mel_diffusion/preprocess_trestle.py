@@ -10,7 +10,7 @@ print("Loading trestle signals...")
 data = np.load(TRESTLE_DATA_FILE)
 signals = data["signals"]
 labels = data["labels"]
-print(f"Signals: {signals.shape}, Labels: {len(labels)}")
+print(f"Signals: {signals.shape} @336kHz, Labels: {len(labels)}")
 
 print("Converting to Mel spectrograms...")
 processor = MelProcessor(device="cpu")
